@@ -1,0 +1,365 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free gravel calculator for driveway and landscaping projects. Estimate volume, weight, and explore expert tips.">
+    <meta name="keywords" content="gravel calculator, driveway gravel, pea gravel estimator, landscaping gravel, crushed stone, gravel calculation, construction materials">
+    <meta property="og:title" content="Free Gravel Calculator: Driveway & Landscaping Estimator">
+    <meta property="og:description" content="Calculate gravel needs for driveways, paths, and landscaping with our free tool. Get precise volume, weight, and expert tips.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://username.github.io/gravel-calculator">
+    <meta property="og:image" content="https://via.placeholder.com/1200x630?text=Gravel+Calculator">
+    <title>Free Gravel Calculator: Driveway & Landscaping Estimator</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            max-width: 1000px;
+            margin-left: auto;
+            margin-right: auto;
+            background-color: #f9f9f9;
+            color: #333;
+        }
+        header, footer {
+            text-align: center;
+            padding: 30px 0;
+        }
+        h1 {
+            color: #2c3e50;
+            font-size: 2.8em;
+            margin-bottom: 0.5em;
+        }
+        h2 {
+            color: #34495e;
+            font-size: 2em;
+            margin-top: 2em;
+        }
+        h3 {
+            color: #34495e;
+            font-size: 1.5em;
+            margin-top: 1.5em;
+        }
+        p, li {
+            margin: 0.8em 0;
+            font-size: 1.1em;
+        }
+        .calculator-container {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+        }
+        .calculator {
+            background: #fff;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+        label {
+            display: block;
+            margin: 15px 0 5px;
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #2c3e50;
+        }
+        input, select, button {
+            padding: 12px;
+            margin-bottom: 15px;
+            width: 100%;
+            max-width: 350px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 1em;
+            box-sizing: border-box;
+        }
+        button {
+            background: #0066cc;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: background 0.3s ease;
+        }
+        button:hover {
+            background: #005bb5;
+        }
+        button:focus {
+            outline: 2px solid #003087;
+            outline-offset: 2px;
+        }
+        #result {
+            margin-top: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 1.1em;
+        }
+        a {
+            color: #0066cc;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        a:hover {
+            color: #003087;
+            text-decoration: underline;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background: #f1f1f1;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        ul {
+            padding-left: 25px;
+        }
+        .section-divider {
+            border-top: 1px solid #ddd;
+            margin: 30px 0;
+        }
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2em;
+            }
+            h2 {
+                font-size: 1.6em;
+            }
+            h3 {
+                font-size: 1.3em;
+            }
+            .calculator {
+                padding: 15px;
+            }
+            input, select, button {
+                max-width: 100%;
+                font-size: 0.9em;
+            }
+            p, li {
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Free Gravel Calculator: Driveway & Landscaping Estimator</h1>
+        <p>Plan your project with our free gravel calculator, inspired by tools like the <a href="https://calculatorgravel.com/">Gravel Calculator</a> and <a href="https://calculatorgravel.com/pea-gravel-calculator/">Pea Gravel Estimator</a>. Get precise estimates for driveways, paths, and landscaping, plus expert tips to save time and money.</p>
+    </header>
+    <main>
+        <section class="calculator-container">
+            <div class="calculator">
+                <h2>Gravel Calculator</h2>
+                <p>Enter your project dimensions and gravel type to calculate volume and weight.</p>
+                <label for="length">Length (feet):</label>
+                <input type="number" id="length" placeholder="e.g., 10" min="0" step="0.1">
+                <label for="width">Width (feet):</label>
+                <input type="number" id="width" placeholder="e.g., 10" min="0" step="0.1">
+                <label for="depth">Depth (inches):</label>
+                <input type="number" id="depth" placeholder="e.g., 4" min="0" step="0.1">
+                <label for="gravelType">Gravel Type:</label>
+                <select id="gravelType">
+                    <option value="1.3">Pea Gravel (1.3 tons/cubic yard)</option>
+                    <option value="1.5">Crushed Stone (1.5 tons/cubic yard)</option>
+                    <option value="1.3">River Rock (1.3 tons/cubic yard)</option>
+                    <option value="1.4">Bank Gravel (1.4 tons/cubic yard)</option>
+                </select>
+                <button onclick="calculateGravel()">Calculate Now</button>
+                <div id="result"></div>
+            </div>
+        </section>
+        <div class="section-divider"></div>
+        <section>
+            <h2>Types of Gravel for Your Project</h2>
+            <p>Selecting the right gravel is key to balancing aesthetics, durability, and function. Here are the most common types:</p>
+            <article>
+                <h3>Pea Gravel</h3>
+                <p>Pea gravel consists of small, rounded stones (1/8” to 3/8”) that create a smooth, decorative surface. Ideal for garden paths, patios, and play areas, it’s comfortable to walk on but less suited for heavy traffic.</p>
+            </article>
+            <article>
+                <h3>Crushed Stone</h3>
+                <p>Crushed stone, made by crushing larger rocks, offers angular pieces for stability. Perfect for driveways, roads, and foundations, it comes in sizes like #57 (3/4”) and #2 (1-2”).</p>
+            </article>
+            <article>
+                <h3>River Rock</h3>
+                <p>River rock features smooth stones (1” to 3”) from riverbeds, used in garden beds, water features, or as mulch for a natural aesthetic.</p>
+            </article>
+            <article>
+                <h3>Bank Gravel</h3>
+                <p>Bank gravel, a mix of sand, clay, and gravel, is cost-effective for drainage, backfill, or construction bases.</p>
+            </article>
+            <p>For more details, explore <a href="https://en.wikipedia.org/wiki/Gravel">gravel types and uses</a> on Wikipedia.</p>
+        </section>
+        <div class="section-divider"></div>
+        <section>
+            <h2>How to Calculate Gravel Needs</h2>
+            <p>Accurate calculations save time and money. The formula is:</p>
+            <p><strong>Volume (cubic feet) = Length (feet) × Width (feet) × Depth (feet)</strong></p>
+            <p>Convert depth from inches to feet (divide by 12), then convert volume to cubic yards (divide by 27). For weight, multiply cubic yards by the gravel’s density.</p>
+            <table>
+                <tr>
+                    <th>Gravel Type</th>
+                    <th>Density (tons/cubic yard)</th>
+                </tr>
+                <tr>
+                    <td>Pea Gravel</td>
+                    <td>1.3</td>
+                </tr>
+                <tr>
+                    <td>Crushed Stone</td>
+                    <td>1.5</td>
+                </tr>
+                <tr>
+                    <td>River Rock</td>
+                    <td>1.3</td>
+                </tr>
+                <tr>
+                    <td>Bank Gravel</td>
+                    <td>1.4</td>
+                </tr>
+            </table>
+            <p><strong>Example:</strong> For a 15ft × 10ft driveway with a 4-inch depth of crushed stone:</p>
+            <ul>
+                <li>Volume = 15 × 10 × (4/12) = 50 cubic feet</li>
+                <li>Cubic Yards = 50 / 27 ≈ 1.85 cubic yards</li>
+                <li>Weight = 1.85 × 1.5 ≈ 2.78 tons</li>
+            </ul>
+            <p><strong>Considerations:</strong></p>
+            <ul>
+                <li><strong>Depth:</strong> Driveways need 4-6 inches; paths need 2-3 inches.</li>
+                <li><strong>Compaction:</strong> Order 10-20% extra for settling (up to 30%).</li>
+                <li><strong>Irregular Shapes:</strong> Divide into rectangles and sum volumes.</li>
+            </ul>
+        </section>
+        <div class="section-divider"></div>
+        <section>
+            <h2>Gravel Applications</h2>
+            <p>Gravel is versatile for various projects:</p>
+            <ul>
+                <li><strong>Driveways:</strong> Crushed stone (4-6 inches) ensures durability for vehicles.</li>
+                <li><strong>Garden Paths:</strong> Pea gravel or river rock (2-3 inches) creates walkable, attractive paths.</li>
+                <li><strong>Drainage:</strong> Bank gravel or crushed stone supports water flow in drains.</li>
+                <li><strong>Landscaping:</strong> Pea gravel and river rock enhance garden beds and water features.</li>
+            </ul>
+        </section>
+        <div class="section-divider"></div>
+        <section>
+            <h2>Benefits of Gravel Calculators</h2>
+            <p>Manual calculations are complex, especially for irregular shapes. Online calculators provide instant, accurate results, saving time and reducing errors.</p>
+        </section>
+        <div class="section-divider"></div>
+        <section>
+            <h2>Frequently Asked Questions</h2>
+            <article>
+                <h3>How much gravel is needed for a driveway?</h3>
+                <p>Driveways require 4-6 inches of crushed stone. Use our calculator for precise estimates.</p>
+            </article>
+            <article>
+                <h3>What’s the best gravel for landscaping?</h3>
+                <p>Pea gravel and river rock are ideal for their smooth, aesthetic appeal.</p>
+            </article>
+            <article>
+                <h3>How do I account for compaction?</h3>
+                <p>Gravel settles up to 30%; order 10-20% extra.</p>
+            </article>
+            <article>
+                <h3>How do I calculate for irregular shapes?</h3>
+                <p>Divide the area into rectangles, calculate each volume, and sum them.</p>
+            </article>
+            <article>
+                <h3>How do I convert cubic yards to tons?</h3>
+                <p>Multiply cubic yards by the gravel’s density (e.g., 1.5 tons/cubic yard for crushed stone).</p>
+            </article>
+        </section>
+        <div class="section-divider"></div>
+        <section>
+            <h2>Tips for Gravel Projects</h2>
+            <p>Ensure success with these tips:</p>
+            <ul>
+                <li><strong>Measure Accurately:</strong> Double-check dimensions.</li>
+                <li><strong>Choose Wisely:</strong> Match gravel type to project needs.</li>
+                <li><strong>Prepare Site:</strong> Clear debris and level ground.</li>
+                <li><strong>Add Base Layer:</strong> Use larger gravel for driveway stability.</li>
+                <li><strong>Plan Delivery:</strong> Ensure access for trucks.</li>
+            </ul>
+        </section>
+    </main>
+    <footer>
+        <p>&copy; 2025 Gravel Calculator Guide. All rights reserved.</p>
+    </footer>
+    <script>
+        function calculateGravel() {
+            const length = parseFloat(document.getElementById('length').value);
+            const width = parseFloat(document.getElementById('width').value);
+            const depth = parseFloat(document.getElementById('depth').value);
+            const density = parseFloat(document.getElementById('gravelType').value);
+            const resultDiv = document.getElementById('result');
+
+            if (isNaN(length) || isNaN(width) || isNaN(depth) || length <= 0 || width <= 0 || depth <= 0) {
+                resultDiv.innerHTML = '<span style="color: red;">Please enter valid positive numbers for length, width, and depth.</span>';
+                return;
+            }
+
+            const volumeCubicFeet = length * width * (depth / 12);
+            const volumeCubicYards = volumeCubicFeet / 27;
+            const weightTons = volumeCubicYards * density;
+
+            resultDiv.innerHTML = `
+                <p>Volume: ${volumeCubicYards.toFixed(2)} cubic yards</p>
+                <p>Weight: ${weightTons.toFixed(2)} tons</p>
+                <p><em>Tip: Order 10-20% extra for compaction.</em></p>
+            `;
+        }
+    </script>
+</body>
+</html>
